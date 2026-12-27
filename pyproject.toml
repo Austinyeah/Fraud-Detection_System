@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "fraud-detection"
-version = "1.1.0"
+version = "1.2.0"
 description = "Hybrid insurance-claim fraud intelligence platform derived from detectFraud.ipynb"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -19,14 +19,14 @@ dependencies = [
 ]
 
 [project.optional-dependencies]
-dashboard = ["matplotlib>=3.8", "seaborn>=0.13", "streamlit>=1.30"]
+dashboard = ["matplotlib>=3.8", "seaborn>=0.13", "streamlit>=1.40", "plotly>=5.24"]
 dev = ["pytest>=8.0"]
 
 [project.scripts]
 fraud-detection = "fraud_detection.cli:main"
 
 [tool.setuptools.packages.find]
-include = ["fraud_detection*"]
+include = ["fraud_detection*", "dashboard*"]
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

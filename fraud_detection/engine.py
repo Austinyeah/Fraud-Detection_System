@@ -215,6 +215,7 @@ class HybridFraudEngine:
                         "graph": float(graph_result["graph_score"]),
                         "documents": document_score,
                     },
+                    "graph": graph_result,
                     "explanation": explanation,
                 }
             )
