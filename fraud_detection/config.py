@@ -138,4 +138,5 @@ SUPPORTED_MODELS = (
     "knn",
     "gradient_boost",
     "sgb",
+    "logistic_regression",
 )

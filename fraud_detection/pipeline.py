@@ -200,6 +200,10 @@ def compare_models(
                 "test_recall": result.metrics["recall"],
                 "test_f1": result.metrics["f1"],
                 "test_roc_auc": result.metrics.get("roc_auc"),
+                "test_pr_auc": result.metrics.get("pr_auc"),
+                "test_false_positive_rate": result.metrics.get("false_positive_rate"),
+                "test_false_negative_rate": result.metrics.get("false_negative_rate"),
+                "test_brier_score": result.metrics.get("brier_score"),
             }
         )
     return pd.DataFrame(rows).sort_values(by="test_f1", ascending=False).reset_index(drop=True)
