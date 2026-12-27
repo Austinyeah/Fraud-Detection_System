@@ -1,0 +1,77 @@
+# Configurable motor-claim red flags.
+# These are investigation indicators, not proof of fraud.
+# Thresholds can be changed without editing Python code.
+
+rules:
+  - id: late_night_no_witness
+    enabled: true
+    weight: 0.18
+    category: timing
+    description: Incident occurred between midnight and 04:00 with no witnesses.
+    investigation: Confirm incident time, lighting, and whether independent witnesses exist.
+
+  - id: missing_police_report
+    enabled: true
+    weight: 0.12
+    category: documentation
+    description: Police report is unavailable or missing.
+    investigation: Request the police report or a documented reason it was not filed.
+
+  - id: claim_soon_after_bind
+    enabled: true
+    weight: 0.16
+    category: policy_timing
+    description: Incident occurred within 30 days of policy inception.
+    investigation: Review inception date, prior cover, and whether the loss predates the policy.
+
+  - id: minor_severity_high_vehicle_claim
+    enabled: true
+    weight: 0.20
+    category: quantum
+    description: Vehicle claim is high relative to a minor-damage severity rating.
+    investigation: Compare repair estimate, photos, and independent engineer assessment.
+
+  - id: injury_mismatch
+    enabled: true
+    weight: 0.14
+    category: consistency
+    description: Bodily injury count and injury claim amount are inconsistent.
+    investigation: Reconcile medical evidence with the recorded injury count.
+
+  - id: claim_amount_inconsistency
+    enabled: true
+    weight: 0.15
+    category: consistency
+    description: Total claim amount does not equal injury + property + vehicle amounts.
+    investigation: Recalculate the claim components and check for duplicated or omitted amounts.
+
+  - id: collision_details_missing
+    enabled: true
+    weight: 0.10
+    category: documentation
+    description: Collision incident is missing collision type.
+    investigation: Obtain a complete incident description and supporting photographs.
+
+  - id: theft_with_collision_detail
+    enabled: true
+    weight: 0.08
+    category: consistency
+    description: Vehicle theft claim also records a collision type.
+    investigation: Clarify whether the loss is theft, collision, or both.
+
+scoring:
+  weights:
+    fraud_probability: 0.40
+    rules: 0.25
+    anomaly: 0.15
+    graph: 0.15
+    documents: 0.05
+  # Review bands are percentiles of the training operational scores unless
+  # use_absolute_thresholds is true. Absolute cut-offs do not transfer across
+  # portfolios because the weighted score is not a fraud probability.
+  threshold_mode: percentile
+  high_risk_percentile: 0.95
+  medium_risk_percentile: 0.80
+  use_absolute_thresholds: false
+  high_risk_threshold: 0.70
+  medium_risk_threshold: 0.45
