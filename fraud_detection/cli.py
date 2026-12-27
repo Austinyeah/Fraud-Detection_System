@@ -7,7 +7,9 @@ import json
 import sys
 from pathlib import Path
 
+from fraud_detection.cases import CaseStore
 from fraud_detection.config import DEFAULT_MODEL_NAME, DEFAULT_RANDOM_STATE, DEFAULT_TEST_SIZE, SUPPORTED_MODELS
+from fraud_detection.engine import HybridFraudEngine
 from fraud_detection.pipeline import FraudDetectionPipeline, compare_models, load_csv, train_from_csv
 from fraud_detection.schema import DataValidationError, validate_claims_frame
 
@@ -44,6 +46,18 @@ def build_parser() -> argparse.ArgumentParser:
     compare_parser.add_argument("--output", default="artifacts/model_comparison.csv")
     compare_parser.add_argument("--test-size", type=float, default=DEFAULT_TEST_SIZE)
     compare_parser.add_argument("--random-state", type=int, default=DEFAULT_RANDOM_STATE)
+
+    assess_parser = subparsers.add_parser("assess", help="Run hybrid assessment and open investigation cases.")
+    assess_parser.add_argument("--data", required=True, help="Labeled CSV used to fit the hybrid engine.")
+    assess_parser.add_argument("--score", help="Optional CSV to score. Defaults to --data.")
+    assess_parser.add_argument("--output", default="artifacts/assessments.json")
+    assess_parser.add_argument("--model", default=DEFAULT_MODEL_NAME, choices=SUPPORTED_MODELS)
+    assess_parser.add_argument("--db", default="data/fraud_ops.db")
+    assess_parser.add_argument("--output-dir", default="artifacts")
+
+    serve_parser = subparsers.add_parser("serve", help="Start the authenticated assessment API.")
+    serve_parser.add_argument("--host", default="127.0.0.1")
+    serve_parser.add_argument("--port", type=int, default=8080)
     return parser
 
 
@@ -83,6 +97,34 @@ def main(argv: list[str] | None = None) -> int:
             output_path.parent.mkdir(parents=True, exist_ok=True)
             predictions.to_csv(output_path, index=False)
             print(f"Wrote {len(predictions)} predictions to {output_path}")
+            return 0
+
+        if args.command == "assess":
+            train_frame = load_csv(args.data)
+            score_frame = load_csv(args.score) if args.score else train_frame
+            engine = HybridFraudEngine(model_name=args.model).fit(train_frame)
+            engine.save(args.output_dir)
+            assessments = engine.assess(score_frame)
+            output_path = Path(args.output)
+            output_path.parent.mkdir(parents=True, exist_ok=True)
+            output_path.write_text(json.dumps(assessments, indent=2), encoding="utf-8")
+            if engine.metrics:
+                print(json.dumps({"supervised_holdout": engine.metrics["test"]}, indent=2))
+            store = CaseStore(args.db)
+            opened = 0
+            for assessment in assessments:
+                if assessment["risk_category"] in {"HIGH", "MEDIUM"}:
+                    store.upsert_case(assessment, actor="cli")
+                    opened += 1
+            print(f"Assessed {len(assessments)} claims; opened or updated {opened} cases.")
+            print(f"Wrote assessments to {output_path}")
+            return 0
+
+        if args.command == "serve":
+            from fraud_detection.api import create_app
+
+            app = create_app()
+            app.run(host=args.host, port=args.port)
             return 0
 
         if args.command == "compare":
