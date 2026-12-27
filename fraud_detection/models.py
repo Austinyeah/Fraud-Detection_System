@@ -9,6 +9,7 @@ from sklearn.ensemble import (
     RandomForestClassifier,
     VotingClassifier,
 )
+from sklearn.linear_model import LogisticRegression
 from sklearn.neighbors import KNeighborsClassifier
 from sklearn.svm import SVC
 from sklearn.tree import DecisionTreeClassifier
@@ -60,6 +61,8 @@ def build_estimator(model_name: str = DEFAULT_MODEL_NAME) -> ClassifierMixin:
         return GradientBoostingClassifier(**SGB_PARAMS)
     if name == "knn":
         return KNeighborsClassifier(**KNN_PARAMS)
+    if name == "logistic_regression":
+        return LogisticRegression(max_iter=500, class_weight="balanced", random_state=42)
     if name == "svc":
         return SVC(probability=True, **SVC_PARAMS)
     if name == "voting":

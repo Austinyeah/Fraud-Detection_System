@@ -30,6 +30,16 @@ def test_prediction_frame_does_not_require_target(unlabeled_claims: pd.DataFrame
     assert result.is_valid
 
 
+def test_single_claim_with_missing_categoricals_can_be_scored(unlabeled_claims: pd.DataFrame) -> None:
+    single = unlabeled_claims.head(1).copy()
+    single.loc[single.index[0], "collision_type"] = "?"
+    single.loc[single.index[0], "property_damage"] = "?"
+    single.loc[single.index[0], "police_report_available"] = "?"
+    result = validate_claims_frame(single, require_target=False)
+    assert result.is_valid
+    assert result.warnings
+
+
 def test_require_valid_raises(claims_frame: pd.DataFrame) -> None:
     with pytest.raises(DataValidationError):
         require_valid_claims_frame(claims_frame.drop(columns=["fraud_reported"]))

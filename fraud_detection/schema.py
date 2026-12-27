@@ -97,7 +97,11 @@ def validate_claims_frame(
         if column not in working.columns:
             continue
         if working[column].dropna().empty:
-            errors.append(f"Column '{column}' has no usable values.")
+            message = f"Column '{column}' has no usable values."
+            if require_target:
+                errors.append(message)
+            else:
+                warnings.append(message)
 
     if require_target and TARGET_COLUMN in working.columns:
         labels = working[TARGET_COLUMN].dropna().astype(str).str.strip().str.upper()
