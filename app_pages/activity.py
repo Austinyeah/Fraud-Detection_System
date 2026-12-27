@@ -20,4 +20,9 @@ else:
         filtered = [event for event in filtered if event["actor"] in actor]
     if action:
         filtered = [event for event in filtered if event["action"] in action]
+    st.caption(
+        f"Showing {len(filtered)} recorded events. "
+        "Each row is something the system or an investigator did, such as opening a case or adding a note. "
+        "The log does not decide whether a claim is fraudulent."
+    )
     st.dataframe(filtered, use_container_width=True, hide_index=True)

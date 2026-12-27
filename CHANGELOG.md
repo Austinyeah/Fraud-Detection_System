@@ -1,5 +1,58 @@
 # Changelog
 
+## 1.3.0 - Claim stories and plain-language explanations
+
+This release adds a grounded analysis and storytelling layer to the investigator console. Detection scores are unchanged. Explanations, charts, and answers are generated from the loaded claim, the hybrid assessment, and peer claims in the same book.
+
+### Why these changes
+
+The previous dashboard showed scores, tables, and charts, but left users to interpret technical outputs. Investigators, managers, and non-specialists need a clear account of what was examined, what was found, why it matters, and what should happen next, without treating a warning sign as confirmed fraud.
+
+### Files created
+
+- `dashboard/storytelling.py`
+- `dashboard/reports.py`
+- `app_pages/analysis.py`
+- `tests/test_storytelling.py`
+
+### Files modified
+
+- `Dashboard.py`
+- `README.md`
+- `CHANGELOG.md`
+- `pyproject.toml`
+- `dashboard/charts.py`
+- `dashboard/components.py`
+- `dashboard/theme.py`
+- `app_pages/overview.py`
+- `app_pages/analytics.py`
+- `app_pages/network.py`
+- `app_pages/investigation.py`
+- `app_pages/reports.py`
+
+### Features introduced
+
+- Automatic claim stories that answer what was examined, what was found, what appears normal or unusual, and what should happen next
+- Three explanation levels: simple, investigator, and technical
+- Finding-driven charts selected from the claim's available fields and recorded links
+- “What does this mean?” sections under significant charts
+- Grounded question answering over the recorded analysis
+- Text, HTML, and PDF report downloads
+- Portfolio plain-language summaries on the overview and reports pages
+
+### Tests performed
+
+- Existing schema, preprocess, pipeline, hybrid, and dashboard metric tests
+- New storytelling tests for grounded narratives, missing information, question answering, chart explanations, and PDF/HTML export
+- Full suite: 33 tests passed
+
+### Known limitations
+
+- Question answering uses the recorded analysis. A hosted language-model API is not configured.
+- SHAP and LIME remain uninstalled; technical reports say so and use model factor contributions instead.
+- PDF reports are text exports generated with matplotlib.
+- Confirmed fraud, recoveries, and savings remain unavailable.
+
 ## 1.2.0 - Enterprise investigator dashboard
 
 This release replaces the single-page Streamlit demo with a multipage investigator console. Detection, case management, and API behaviour are unchanged. Dashboard figures are computed from the loaded claims file and the SQLite case store.

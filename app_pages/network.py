@@ -1,9 +1,10 @@
 import streamlit as st
 
 from dashboard.charts import network_figure
-from dashboard.components import unavailable
+from dashboard.components import explain_chart, unavailable
 from dashboard.metrics import network_edges
 from dashboard.state import require_workspace
+from dashboard.storytelling import chart_meaning
 from dashboard.theme import page_header
 from fraud_detection.graph import summarize_networks
 
@@ -28,6 +29,7 @@ if workspace:
         figure = network_figure(edges)
         if figure is not None:
             st.plotly_chart(figure, use_container_width=True)
+            explain_chart(chart_meaning("network", {"links": len(edges)}))
         st.dataframe(edges, use_container_width=True, hide_index=True)
     if summary["repeated_attributes"]:
         st.subheader("Most repeated attributes")

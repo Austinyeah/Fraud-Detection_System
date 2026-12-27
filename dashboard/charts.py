@@ -155,6 +155,90 @@ def component_chart(component_scores: dict[str, float]) -> go.Figure:
     return _layout(fig, "Detector component scores")
 
 
+def amount_vs_peers_chart(claim_amount: float, peer_amounts: pd.Series) -> go.Figure:
+    frame = pd.DataFrame({"group": ["Similar claims"] * len(peer_amounts), "amount": peer_amounts.tolist()})
+    fig = px.box(frame, x="group", y="amount", labels={"group": "", "amount": "Claimed amount"})
+    fig.add_hline(y=claim_amount, line_color="#D4534A", annotation_text="This claim")
+    return _layout(fig, "Claim amount compared with similar claims")
+
+
+def timeline_chart(bind_date: str, incident_date: str) -> go.Figure:
+    fig = go.Figure()
+    fig.add_trace(
+        go.Scatter(
+            x=[bind_date, incident_date],
+            y=["Policy start", "Incident"],
+            mode="markers+text",
+            text=["Policy start", "Incident"],
+            textposition="top center",
+            marker=dict(size=14, color=["#4C8DFF", "#C4922A"]),
+            showlegend=False,
+        )
+    )
+    fig.add_trace(
+        go.Scatter(
+            x=[bind_date, incident_date],
+            y=["Policy start", "Incident"],
+            mode="lines",
+            line=dict(color="#4C8DFF", width=2),
+            showlegend=False,
+        )
+    )
+    return _layout(fig, "Policy start and incident dates")
+
+
+def claim_network_figure(claim_id: str, connected: list[str]) -> go.Figure | None:
+    if not connected:
+        return None
+    others = [str(item).replace("claim:", "") for item in connected[:12]]
+    fig = go.Figure()
+    for index, other in enumerate(others):
+        fig.add_trace(
+            go.Scatter(
+                x=[0, 1],
+                y=[0, index - (len(others) - 1) / 2],
+                mode="lines",
+                line=dict(color="#4C8DFF", width=1),
+                hoverinfo="skip",
+                showlegend=False,
+            )
+        )
+    fig.add_trace(
+        go.Scatter(
+            x=[0] + [1] * len(others),
+            y=[0] + [index - (len(others) - 1) / 2 for index in range(len(others))],
+            mode="markers+text",
+            text=[claim_id, *others],
+            textposition="middle right",
+            marker=dict(size=12, color=["#D4534A", *(["#C4922A"] * len(others))]),
+            showlegend=False,
+        )
+    )
+    fig.update_xaxes(visible=False)
+    fig.update_yaxes(visible=False)
+    return _layout(fig, "Claims that share a recorded detail")
+
+
+def state_context_chart(book: pd.DataFrame, incident_state: str) -> go.Figure | None:
+    if "incident_state" not in book.columns:
+        return None
+    grouped = (
+        book.groupby("incident_state")
+        .agg(claims=("claim_id", "count"), high_risk=("risk_category", lambda values: int((values == "HIGH").sum())))
+        .reset_index()
+    )
+    grouped["this_claim"] = grouped["incident_state"].astype(str) == str(incident_state)
+    fig = px.bar(
+        grouped,
+        x="incident_state",
+        y="high_risk",
+        color="this_claim",
+        color_discrete_map={True: "#D4534A", False: "#4C8DFF"},
+        labels={"incident_state": "Incident state", "high_risk": "High-risk claims", "this_claim": "This claim's state"},
+    )
+    return _layout(fig, "High-risk claims by incident state")
+
+
 def network_figure(edges: pd.DataFrame, limit: int = 28) -> go.Figure | None:
     if edges.empty:
         return None

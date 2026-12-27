@@ -162,6 +162,14 @@ def apply_theme() -> None:
         div[data-testid="stAlert"] {{
             border-radius: 8px;
         }}
+        .fi-story {{
+            background: var(--fi-panel);
+            border: 1px solid var(--fi-border);
+            border-radius: 8px;
+            padding: 1rem 1.1rem;
+            line-height: 1.55;
+            margin-bottom: 1rem;
+        }}
         @media (prefers-reduced-motion: reduce) {{
             * {{
                 animation: none !important;

@@ -2,8 +2,9 @@ import pandas as pd
 import streamlit as st
 
 from dashboard.charts import component_chart
-from dashboard.components import metric_row, money
+from dashboard.components import explain_chart, metric_row, money, plain_text, render_story
 from dashboard.state import require_workspace, store
+from dashboard.storytelling import build_claim_analysis, chart_meaning
 from dashboard.theme import page_header, risk_label
 
 
@@ -14,13 +15,13 @@ def _fields(claim: pd.Series, keys: list[str]) -> pd.DataFrame:
             continue
         value = claim.get(key)
         if pd.isna(value):
-            display = None
+            display = ""
         elif isinstance(value, pd.Timestamp):
             display = str(value.date())
         elif hasattr(value, "item"):
-            display = value.item()
+            display = str(value.item())
         else:
-            display = value
+            display = str(value)
         rows.append({"field": key, "value": display})
     return pd.DataFrame(rows)
 
@@ -52,7 +53,23 @@ if workspace:
         ]
     )
 
-    overview, risk, evidence, workflow = st.tabs(["Claim overview", "Risk assessment", "Evidence", "Workflow"])
+    analysis = build_claim_analysis(
+        claim,
+        assessment,
+        claims,
+        engine=workspace["engine"],
+        case=case,
+        source=workspace["source"],
+    )
+    story, overview, risk, evidence, workflow = st.tabs(
+        ["Story", "Claim overview", "Risk assessment", "Evidence", "Workflow"]
+    )
+
+    with story:
+        render_story(analysis)
+        st.write(plain_text(analysis["levels"]["simple"]["does_this_prove_fraud"]))
+        if st.button("Open full analysis explorer"):
+            st.switch_page("app_pages/analysis.py")
 
     with overview:
         left, right = st.columns(2)
@@ -92,6 +109,7 @@ if workspace:
 
     with risk:
         st.plotly_chart(component_chart(assessment["component_scores"]), use_container_width=True)
+        explain_chart(chart_meaning("risk_breakdown", assessment))
         st.write("Contributing factors")
         for reason in assessment["explanation"]["reasons"]:
             with st.expander(f"{reason['method']}: {reason['reason']}"):

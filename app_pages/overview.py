@@ -1,9 +1,10 @@
 import streamlit as st
 
 from dashboard.charts import amount_chart, indicator_chart, risk_distribution, trend_chart
-from dashboard.components import metric_row, money, unavailable
+from dashboard.components import explain_chart, metric_row, money, plain_text, unavailable
 from dashboard.metrics import period_comparison, portfolio_metrics, rule_indicator_counts
 from dashboard.state import require_workspace, store
+from dashboard.storytelling import chart_meaning, portfolio_story
 from dashboard.theme import page_header
 
 page_header(
@@ -17,6 +18,9 @@ if workspace:
     claims = workspace["claims"]
     metrics = portfolio_metrics(claims, workspace["cases"])
     comparison = period_comparison(claims)
+
+    st.subheader("What this book shows")
+    st.write(plain_text(portfolio_story(metrics, comparison, workspace["source"])))
 
     metric_row(
         [
@@ -71,22 +75,33 @@ if workspace:
         )
 
     st.plotly_chart(risk_distribution(claims), use_container_width=True)
+    explain_chart(chart_meaning("risk_distribution", metrics))
     trend = trend_chart(claims)
     if trend is None:
         unavailable("Trend unavailable", "The loaded file has no usable incident_date values.")
     else:
         st.plotly_chart(trend, use_container_width=True)
+        explain_chart(chart_meaning("trend", {"comparison": comparison, "note": None if comparison is None else comparison["note"]}))
 
     amounts = amount_chart(claims)
     if amounts is None:
         unavailable("Claimed amounts unavailable", "total_claim_amount is not present in the loaded file.")
     else:
         st.plotly_chart(amounts, use_container_width=True)
-    indicators = indicator_chart(rule_indicator_counts(workspace["assessments"]))
+        explain_chart(chart_meaning("amounts", metrics))
+    indicator_counts = rule_indicator_counts(workspace["assessments"])
+    indicators = indicator_chart(indicator_counts)
     if indicators is None:
         unavailable("No rule indicators", "No configurable red-flag rules fired on this book.")
     else:
         st.plotly_chart(indicators, use_container_width=True)
+        top = None if indicator_counts.empty else indicator_counts.iloc[0]
+        explain_chart(
+            chart_meaning(
+                "indicators",
+                {"top_indicator": None if top is None else top["indicator"], "top_count": None if top is None else int(top["claims"])},
+            )
+        )
 
     st.subheader("Priority review queue")
     queue = claims[claims["risk_category"].isin(["HIGH", "MEDIUM"])].sort_values(

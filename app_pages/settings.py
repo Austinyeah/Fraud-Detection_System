@@ -11,6 +11,10 @@ page_header(
     "Model selection and theme are controlled from the sidebar. This page documents the data contract and operating limits.",
 )
 
+st.caption(
+    "These settings describe how the console is allowed to work. "
+    "They do not change a claim into a fraud finding. Review thresholds decide which claims a person should look at."
+)
 st.subheader("Required training columns")
 st.dataframe(pd.DataFrame({"column": list(REQUIRED_TRAINING_COLUMNS)}), use_container_width=True, hide_index=True)
 st.subheader("Operating limits")

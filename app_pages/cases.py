@@ -38,6 +38,11 @@ if workspace:
         ].copy()
         if "operational_risk_score" in display.columns:
             display["operational_risk_score"] = display["operational_risk_score"].map(lambda value: round(float(value), 3))
+        st.caption(
+            f"{len(display)} cases match the current filters. "
+            "Open and in-review cases still need a person to check the claim. "
+            "A closed case means the investigation workflow ended. It does not mean fraud was confirmed."
+        )
         paginated_table(display, key="cases")
         if not display.empty:
             selected = st.selectbox("Open investigation", display["claim_id"].tolist())

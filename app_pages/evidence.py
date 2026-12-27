@@ -36,6 +36,10 @@ if workspace:
         )
         st.success("Evidence analysed")
 
+    st.caption(
+        "A document score is a warning-sign total for the uploaded file. "
+        "A matching hash can mean the same file was seen before. Missing photo metadata can have an ordinary technical cause."
+    )
     results = st.session_state.get("evidence_results", [])
     if not results:
         st.info("No evidence files have been analysed in this session.")

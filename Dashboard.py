@@ -15,6 +15,7 @@ apply_theme()
 pages = {
     "Intelligence": [
         st.Page("app_pages/overview.py", title="Overview", icon=":material/dashboard:", default=True),
+        st.Page("app_pages/analysis.py", title="Analysis", icon=":material/menu_book:"),
         st.Page("app_pages/analytics.py", title="Analytics", icon=":material/monitoring:"),
         st.Page("app_pages/network.py", title="Network", icon=":material/hub:"),
     ],

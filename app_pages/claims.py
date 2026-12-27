@@ -49,6 +49,11 @@ if workspace:
         ]
         if column in filtered.columns
     ]
+    st.caption(
+        f"This table shows {len(filtered)} scored claims. "
+        "Risk category is a review group, not a fraud finding. "
+        "Operational risk is the hybrid review score. Fraud probability is the calibrated model output."
+    )
     paginated_table(filtered[display_columns], key="claims")
     st.download_button(
         "Download filtered claims",

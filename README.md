@@ -45,6 +45,7 @@ Claims CSV / API payload
  Weighted operational risk score
         |
         +--> Explanation + investigation steps
+        +--> Claim story, three explanation levels, and grounded Q&A
         +--> Case queue for human review
 ```
 
@@ -149,18 +150,21 @@ Upload a labeled CSV, or use **Load sample book**. You can also open `http://loc
 
 The investigator console is a multipage Streamlit app:
 
-- **Overview**: portfolio counts, claimed amounts, risk distribution, incident-date trend, rule indicators, review queue, and recent audit events
-- **Analytics**: filterable charts, state choropleth, incident-type breakdown, and supervised hold-out metrics
+- **Overview**: portfolio counts, claimed amounts, risk distribution, incident-date trend, rule indicators, review queue, recent audit events, and a plain-language book summary
+- **Analysis**: claim story, simple/investigator/technical explanations, finding-driven charts, claim comparison, grounded question answering, and report downloads
+- **Analytics**: filterable charts, state choropleth, incident-type breakdown, supervised hold-out metrics, and “What does this mean?” explanations
 - **Network**: shared-attribute links among claims
 - **Claims**: searchable, sortable, paginated register
 - **Cases**: investigation queue for medium and high risk claims
-- **Investigations**: claim record, detector scores, explanations, evidence notes, and case workflow
+- **Investigations**: claim story, claim record, detector scores, explanations, evidence notes, and case workflow
 - **Evidence**: hash and metadata checks for uploaded files
-- **Reports**: JSON exports of portfolio metrics and a selected investigation
+- **Reports**: executive summary plus simple, investigator, and technical claim reports in text, HTML, and PDF
 - **Activity**: audit trail
 - **Settings**: data contract and operating limits
 
 Dashboard figures come from the scored file and the SQLite case store. Confirmed fraud, recoveries, and amounts prevented are not stored, so those metrics are shown as unavailable rather than estimated. The sample file is labeled demonstration data.
+
+The explanation engine writes stories and answers from the recorded claim, assessment, and peer claims. It does not invent evidence or treat a warning sign as confirmed fraud. Question answering is grounded in that analysis. A hosted language-model API is not required and is not configured. SHAP is not installed; technical reports say so and use the available model factor contributions instead.
 
 Start the API after setting `FRAUD_API_KEYS` and fitting a hybrid engine:
 
@@ -253,7 +257,8 @@ See [`RESEARCH_AND_ROADMAP.md`](RESEARCH_AND_ROADMAP.md).
 - `tests/`: automated tests
 - `Dashboard.py`: multipage investigator console
 - `dashboard/`: design system, metrics, charts, and session state
-- `app_pages/`: overview, claims, investigations, analytics, and related pages
+- `app_pages/`: overview, analysis, claims, investigations, analytics, and related pages
+- `dashboard/storytelling.py`: grounded stories, three explanation levels, and question answering
 - `insurance_data.csv`: sample training data
 - `CHANGELOG.md`: development history
 - `RESEARCH_AND_ROADMAP.md`: industry research and roadmap

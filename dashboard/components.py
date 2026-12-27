@@ -43,3 +43,46 @@ def money(value: float | None) -> str:
     if value is None:
         return "Unavailable"
     return f"${value:,.0f}"
+
+
+def plain_text(text: object) -> str:
+    return str(text).replace("$", r"\$")
+
+
+def explain_chart(meaning: dict[str, str]) -> None:
+    st.markdown("**What does this mean?**")
+    st.write(f"**What it shows.** {plain_text(meaning['shows'])}")
+    st.write(f"**Why it was generated.** {plain_text(meaning['why'])}")
+    st.write(f"**What to notice.** {plain_text(meaning['notice'])}")
+    st.write(f"**What it means.** {plain_text(meaning['means'])}")
+    st.write(f"**Limits.** {plain_text(meaning['limits'])}")
+
+
+def render_story(analysis: dict) -> None:
+    story = analysis["story"]
+    st.subheader("The story behind this claim")
+    st.markdown(f'<div class="fi-story">{html.escape(story["narrative"])}</div>', unsafe_allow_html=True)
+    questions = [
+        ("What were we looking for?", story["looking_for"]),
+        ("What information did we examine?", story["examined"]),
+        ("What did we find?", story["found"]),
+        ("What surprised us?", story["surprised"]),
+        ("What appears normal?", story["normal"]),
+        ("What appears unusual?", story["unusual"]),
+        ("Why should we care?", story["why_care"]),
+        ("What evidence supports the findings?", story["evidence"]),
+        ("What could explain the findings innocently?", story["innocent"]),
+        ("What should happen next?", story["next"]),
+    ]
+    for title, content in questions:
+        with st.expander(title):
+            if isinstance(content, list):
+                for item in content:
+                    if isinstance(item, dict):
+                        st.write(f"- {plain_text(item.get('finding'))}")
+                        if item.get("source") is not None:
+                            st.caption(plain_text(f"Source: {item.get('source')}"))
+                    else:
+                        st.write(f"- {plain_text(item)}")
+            else:
+                st.write(plain_text(content))
