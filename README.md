@@ -55,7 +55,7 @@ The supervised probability and the operational risk score are different quantiti
 - Python 3.10+
 - pandas, scikit-learn, joblib
 - NetworkX, PyYAML, Pillow, Flask, SQLite
-- Streamlit dashboard (optional extra)
+- Streamlit dashboard with Plotly charts (optional extra)
 - pytest
 
 ## Hybrid detection methodology
@@ -145,7 +145,22 @@ Start the dashboard:
 streamlit run Dashboard.py
 ```
 
-Upload a labeled CSV, or use **Load sample insurance_data.csv** to score the bundled file. The review panel opens on the highest operational-risk claim.
+Upload a labeled CSV, or use **Load sample book**. You can also open `http://localhost:8501/?sample=1` to load `insurance_data.csv` automatically.
+
+The investigator console is a multipage Streamlit app:
+
+- **Overview**: portfolio counts, claimed amounts, risk distribution, incident-date trend, rule indicators, review queue, and recent audit events
+- **Analytics**: filterable charts, state choropleth, incident-type breakdown, and supervised hold-out metrics
+- **Network**: shared-attribute links among claims
+- **Claims**: searchable, sortable, paginated register
+- **Cases**: investigation queue for medium and high risk claims
+- **Investigations**: claim record, detector scores, explanations, evidence notes, and case workflow
+- **Evidence**: hash and metadata checks for uploaded files
+- **Reports**: JSON exports of portfolio metrics and a selected investigation
+- **Activity**: audit trail
+- **Settings**: data contract and operating limits
+
+Dashboard figures come from the scored file and the SQLite case store. Confirmed fraud, recoveries, and amounts prevented are not stored, so those metrics are shown as unavailable rather than estimated. The sample file is labeled demonstration data.
 
 Start the API after setting `FRAUD_API_KEYS` and fitting a hybrid engine:
 
@@ -236,7 +251,9 @@ See [`RESEARCH_AND_ROADMAP.md`](RESEARCH_AND_ROADMAP.md).
 - `fraud_detection/`: production and hybrid package
 - `config/rules.yaml`: rules and scoring weights
 - `tests/`: automated tests
-- `Dashboard.py`: investigator UI
+- `Dashboard.py`: multipage investigator console
+- `dashboard/`: design system, metrics, charts, and session state
+- `app_pages/`: overview, claims, investigations, analytics, and related pages
 - `insurance_data.csv`: sample training data
 - `CHANGELOG.md`: development history
 - `RESEARCH_AND_ROADMAP.md`: industry research and roadmap

@@ -1,5 +1,76 @@
 # Changelog
 
+## 1.2.0 - Enterprise investigator dashboard
+
+This release replaces the single-page Streamlit demo with a multipage investigator console. Detection, case management, and API behaviour are unchanged. Dashboard figures are computed from the loaded claims file and the SQLite case store.
+
+### Why these changes
+
+The previous dashboard scored a file and showed raw tables. Investigators need a consistent workspace for portfolio review, claim investigation, analytics, network links, evidence, reports, and audit history. Confirmed fraud outcomes are still not recorded, so the new screens omit those figures instead of inventing them.
+
+### Files created
+
+- `.streamlit/config.toml`
+- `dashboard/__init__.py`
+- `dashboard/theme.py`
+- `dashboard/metrics.py`
+- `dashboard/charts.py`
+- `dashboard/state.py`
+- `dashboard/components.py`
+- `app_pages/overview.py`
+- `app_pages/analytics.py`
+- `app_pages/network.py`
+- `app_pages/claims.py`
+- `app_pages/cases.py`
+- `app_pages/investigation.py`
+- `app_pages/evidence.py`
+- `app_pages/reports.py`
+- `app_pages/activity.py`
+- `app_pages/settings.py`
+- `tests/test_dashboard_metrics.py`
+
+### Files modified
+
+- `Dashboard.py`
+- `README.md`
+- `CHANGELOG.md`
+- `pyproject.toml`
+- `fraud_detection/engine.py`
+
+### Features introduced
+
+- Multipage navigation for intelligence, operations, and platform settings
+- Shared dark visual language for headers, metric cards, tables, and charts
+- Executive overview with real claim counts, claimed amounts, and review-queue status
+- Plotly risk, trend, amount, indicator, state, component, and network charts
+- Claim investigation workspace with overview, risk, evidence, and workflow tabs
+- Case queue, evidence review, report export, and audit activity pages
+- Empty states for confirmed fraud, recoveries, and savings
+
+### Existing functionality improved
+
+- Scoring is cached in session state and cases are upserted only when the scoring key changes
+- Sample-file loading remains available from the sidebar and `?sample=1`
+- Assessments now include the graph payload used by the network and investigation views
+
+### Dependencies
+
+Dashboard extras now include Streamlit 1.40+ and Plotly 5.24+. Matplotlib and seaborn remain available for the original extras.
+
+### Tests performed
+
+- Existing schema, preprocess, pipeline, and hybrid tests
+- New dashboard metric tests for portfolio totals, unavailable outcomes, joins, indicators, and network edges
+- Browser review of overview, claims, cases, investigations, analytics, network, evidence, reports, activity, and settings on the sample book
+- Desktop, tablet, and mobile viewport checks
+
+### Known limitations
+
+- The Streamlit console has no login screen; API authentication remains separate
+- Light mode is not offered because Streamlit's configured dark theme left tables and controls unreadable under a partial CSS override
+- Street-level incident locations in the sample file are unique and are not mapped
+- Confirmed fraud, recoveries, and savings remain unavailable until the case store records those outcomes
+
 ## 1.1.0 - Hybrid fraud intelligence platform
 
 This release extends the tested supervised pipeline into a hybrid investigation platform. The original notebook workflow, validation, training, prediction, and comparison commands remain available.
